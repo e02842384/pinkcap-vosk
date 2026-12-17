@@ -21,7 +21,10 @@ jobs:
             uuidgen > $A/model-$L/uuid
           done
           du -sh $A/model-*
-      - run: gradle assembleDebug
+      - run: set -o pipefail; gradle assembleDebug 2>&1 | tee build.log
       - run: cp app/build/outputs/apk/debug/app-debug.apk PinkcapVosk.apk
       - run: gh release create "v1.0.${{ github.run_number }}" PinkcapVosk.apk --title "Pinkcap Vosk"
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - if: failure()
+        run: gh release create "buildlog-${{ github.run_number }}" --prerelease --title buildlog --notes "$(grep -E 'error:|What went wrong|Could not|FAILED' -A4 build.log | head -c 6000)"
         env: { GH_TOKEN: "${{ github.token }}" }

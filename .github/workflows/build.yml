@@ -1,0 +1,27 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Fetch Vosk models
+        run: |
+          A=app/src/main/assets
+          for pair in "ar:vosk-model-ar-mgb2-0.4" "en:vosk-model-small-en-us-0.15"; do
+            L=${pair%%:*}; N=${pair##*:}
+            curl -fL --retry 3 -o m.zip https://alphacephei.com/vosk/models/$N.zip
+            unzip -q m.zip && mv $N $A/model-$L && rm m.zip
+            uuidgen > $A/model-$L/uuid
+          done
+          du -sh $A/model-*
+      - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk PinkcapVosk.apk
+      - run: gh release create "v1.0.${{ github.run_number }}" PinkcapVosk.apk --title "Pinkcap Vosk"
+        env: { GH_TOKEN: "${{ github.token }}" }

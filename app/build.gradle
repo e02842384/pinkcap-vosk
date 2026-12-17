@@ -2,9 +2,11 @@ plugins { id 'com.android.application' version '8.5.2' }
 android {
   namespace 'com.pink.cap'
   compileSdk 34
+  androidResources { noCompress 'mdl','fst','mat','ie','stats','int','conf','txt','bin','json' }
   defaultConfig { applicationId 'com.pink.cap.vosk'; minSdk 29; targetSdk 34; versionCode 1; versionName '1.0'
     ndk { abiFilters 'arm64-v8a' } }
 }
+
 dependencies {
   implementation 'com.alphacephei:vosk-android:0.3.47@aar'
   implementation 'net.java.dev.jna:jna:5.13.0@aar'
